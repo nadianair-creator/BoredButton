@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Bored Button</title>
+  <style>
+    :root {
+      --bg-color: #f4f4f9;
+      --text-color: #222;
+      --btn-red: #e63946;
+      --btn-shadow: #9b1c26;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header Bar */
+    header {
+      background: #ffffff;
+      padding: 15px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.4rem;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo span {
+      color: var(--btn-red);
+    }
+
+    /* Mini Header Button (Visible after first click) */
+    #mini-btn {
+      display: none;
+      background: var(--btn-red);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--btn-shadow);
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+
+    #mini-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--btn-shadow);
+    }
+
+    /* Main Landing View */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    p.subtitle {
+      font-size: 1.1rem;
+      color: #666;
+      margin-bottom: 40px;
+    }
+
+    /* The Big Red 3D Button */
+    #big-bored-btn {
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff5e6c, var(--btn-red));
+      border: 8px solid #fff;
+      color: white;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 
+        0 14px 0 var(--btn-shadow),
+        0 20px 25px rgba(0, 0, 0, 0.25);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      user-select: none;
+    }
+
+    #big-bored-btn:hover {
+      filter: brightness(1.05);
+    }
+
+    #big-bored-btn:active {
+      transform: translateY(12px);
+      box-shadow: 
+        0 2px 0 var(--btn-shadow),
+        0 5px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Activity Stage (Hidden initially) */
+    #stage {
+      display: none;
+      width: 100%;
+      max-width: 800px;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      margin-top: 20px;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .activity-title {
+      font-size: 1.6rem;
+      margin-bottom: 10px;
+    }
+
+    .activity-desc {
+      color: #555;
+      margin-bottom: 25px;
+    }
+
+    /* Interactive Mini-Toy Styles */
+    canvas {
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      cursor: crosshair;
+      background: #fff;
+      max-width: 100%;
+    }
+
+    .action-btn {
+      background: #2b2d42;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      margin-top: 15px;
+    }
+
+    .action-btn:hover {
+      background: #1d1e2c;
+    }
+
+    .breathe-circle {
+      width: 120px;
+      height: 120px;
+      background: #a8dadc;
+      border-radius: 50%;
+      margin: 40px auto;
+      animation: breathe 8s infinite ease-in-out;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); background: #a8dadc; }
+      50% { transform: scale(1.8); background: #457b9d; }
+    }
+
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .bubble {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ffffff, #bde0fe);
+      border: 1px solid #8ecae6;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    .bubble.popped {
+      background: #e9ecef;
+      border: 1px dashed #ced4da;
+      transform: scale(0.9);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔴 The <span>Bored</span> Button</div>
+    <button id="mini-btn" onclick="triggerBoredButton()">Still Bored? Click Again!</button>
+  </header>
+
+  <main id="landing">
+    <h1>Feeling Bored?</h1>
+    <p class="subtitle">Press the red button to teleport to a random interactive distraction.</p>
+    <button id="big-bored-btn" onclick="triggerBoredButton()">BORED</button>
+  </main>
+
+  <main id="stage-wrapper" style="display: none;">
+    <div id="stage"></div>
+  </main>
+
+  <script>
+    let lastIndex = -1;
+
+    // Collection of built-in mini-toys and curated external web toys
+    const activities = [
+      {
+        title: "Virtual Bubble Wrap",
+        desc: "Pop every single bubble. You know you want to.",
+        render: () => {
+          let bubblesHTML = '<div class="bubble-grid">';
+          for (let i = 0; i < 40; i++) {
+            bubblesHTML += `<div class="bubble" onclick="popBubble(this)"></div>`;
+          }
+          bubblesHTML += '</div><button class="action-btn" onclick="triggerBoredButton()">Next Distraction →</button>';
+          return bubblesHTML;
+        }
+      },
+      {
+        title: "Neon Sketchpad",
+        desc: "Click and drag to draw glowing neon lines.",
+        render: () => `
+          <canvas id="drawCanvas" width="600" height="350"></canvas>
+          <div>
+            <button class="action-btn" onclick="clearCanvas()">Clear Canvas</button>
+          </div>
+        `,
+        onMount: () => {
+          const canvas = document.getElementById('drawCanvas');
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = "#111";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          let drawing = false;
+          let hue = 0;
+
+          canvas.addEventListener('mousedown', () => drawing = true);
+          canvas.addEventListener('mouseup', () => { drawing = false; ctx.beginPath(); });
+          canvas.addEventListener('mousemove', (e) => {
+            if (!drawing) return;
+            const rect = canvas.getBoundingClientRect();
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.strokeStyle = `hsl(${hue}, 100%, 50%)`;
+            ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+            hue = (hue + 3) % 360;
+          });
+        }
+      },
+      {
+        title: "60-Second Reset",
+        desc: "Match your breathing to the expanding and shrinking circle.",
+        render: () => `
+          <div class="breathe-circle"></div>
+          <p>Inhale as it grows... Exhale as it shrinks.</p>
+        `
+      },
+      {
+        title: "Useless Web Teleport: Pointer Pointer",
+        desc: "Move your cursor anywhere and find a photo pointing right at it.",
+        render: () => `
+          <p>Because modern browsers block embedding external sites directly, click below to launch this web toy in a new tab:</p>
+          <a href="https://pointerpointer.com" target="_blank" rel="noopener" class="action-btn">Launch Pointer Pointer ↗</a>
+        `
+      },
+      {
+        title: "Useless Web Teleport: Sandspiel",
+        desc: "A relaxing falling-sand cellular automata physics sandbox.",
+        render: () => `
+          <p>Mix water, fire, plants, and gunpowder in your browser:</p>
+          <a href="https://sandspiel.club" target="_blank" rel="noopener" class="action-btn">Launch Sandspiel ↗</a>
+        `
+      },
+      {
+        title: "Useless Web Teleport: Hacker Typer",
+        desc: "Mash random keys on your keyboard to look like a movie hacker.",
+        render: () => `
+          <p>Open it up and start furiously typing gibberish:</p>
+          <a href="https://hackertyper.net" target="_blank" rel="noopener" class="action-btn">Launch Hacker Typer ↗</a>
+        `
+      }
+    ];
+
+    function triggerBoredButton() {
+      // Switch UI from landing view to stage view
+      document.getElementById('landing').style.display = 'none';
+      document.getElementById('stage-wrapper').style.display = 'flex';
+      document.getElementById('mini-btn').style.display = 'block';
+
+      // Pick a random activity different from the last one
+      let randomIndex;
+      do {
+        randomIndex = Math.floor(Math.random() * activities.length);
+      } while (randomIndex === lastIndex && activities.length > 1);
+      lastIndex = randomIndex;
+
+      const activity = activities[randomIndex];
+      const stage = document.getElementById('stage');
+      stage.style.display = 'flex';
+      stage.innerHTML = `
+        <h2 class="activity-title">${activity.title}</h2>
+        <p class="activity-desc">${activity.desc}</p>
+        ${activity.render()}
+      `;
+
+      if (activity.onMount) {
+        activity.onMount();
+      }
+    }
+
+    function popBubble(el) {
+      if (!el.classList.contains('popped')) {
+        el.classList.add('popped');
+        // Synthesize a tiny pop sound using Web Audio API
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+Use code with caution.
+osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.05);
+gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.05);
+osc.connect(gain);
+gain.connect(ctx.destination);
+osc.start();
+osc.stop(ctx.currentTime + 0.05);
+}
+}
+function clearCanvas() {
+const canvas = document.getElementById('drawCanvas');
+if (canvas) {
+const ctx = canvas.getContext('2d');
+ctx.fillStyle = "#111";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+}
